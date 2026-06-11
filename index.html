@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pronunciation Coach - Pastel Yellow Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        body { font-family: 'Quicksand', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#FEFCE8] min-h-screen text-[#52525b] flex flex-col justify-between">
+
+    <header class="bg-[#FEF08A] shadow-xs border-b border-[#FDE047] py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-[#854d0e] flex items-center gap-2">
+                <i class="fa-solid fa-sparkles text-[#ca8a04]"></i> SunnySpeech AI
+            </h1>
+            <div class="bg-[#FEFCE8] text-[#854d0e] font-bold px-4 py-1.5 rounded-full text-sm border border-[#FDE047]">
+                Điểm trung bình: <span id="avg-score">0</span>%
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full grid md:grid-cols-3 gap-6">
+        
+        <div class="bg-white/80 backdrop-blur-md p-4 rounded-3xl shadow-xs border border-[#FEF08A] flex flex-col h-[580px]">
+            <h2 class="font-bold text-[#854d0e] mb-3 flex items-center gap-2 text-md">
+                <i class="fa-solid fa-book text-[#ca8a04]"></i> Bài học hôm nay
+            </h2>
+            <div class="overflow-y-auto flex-1 space-y-3 pr-1" id="playlist">
+                </div>
+        </div>
+
+        <div class="md:col-span-2 bg-white rounded-3xl shadow-sm border border-[#FEF08A] overflow-hidden flex flex-col justify-between min-h-[580px]">
+            
+            <div class="relative h-56 bg-[#FEF9C3] overflow-hidden">
+                <img id="illustration-img" src="" alt="Illustration" class="w-full h-full object-cover transition-all duration-500 blur-xs">
+                <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent flex items-end p-4">
+                    <div>
+                        <span id="part-badge" class="px-2.5 py-0.5 text-[11px] font-bold uppercase rounded-md bg-[#FEF08A] text-[#854d0e] border border-[#FDE047]">PART</span>
+                        <p id="translation" class="text-white text-sm mt-1.5 font-medium italic">Bản dịch</p>
+                    </div>
+                </div>
+                <div id="img-loader" class="absolute inset-0 flex items-center justify-center bg-[#FEF9C3] text-[#854d0e] text-sm gap-2">
+                    <i class="fa-solid fa-circle-notch animate-spin text-lg"></i> Đang tải ảnh minh họa...
+                </div>
+            </div>
+
+            <div class="p-6 text-center flex-1 flex flex-col justify-center items-center space-y-4">
+                <h3 id="target-sentence" class="text-xl md:text-2xl font-bold text-[#3f3f46] px-4 leading-relaxed">
+                    Loading...
+                </h3>
+                <button onclick="speakTarget()" class="inline-flex items-center gap-2 bg-[#FEF9C3] hover:bg-[#FEF08A] text-[#854d0e] px-4 py-2 rounded-xl text-xs font-bold transition-all border border-[#FDE047]">
+                    <i class="fa-solid fa-volume-high"></i> NGHE PHÁT ÂM MẪU (US ACCENT)
+                </button>
+            </div>
+
+            <div class="p-6 border-t border-[#FEF08A] bg-[#FEFCE8]/40 space-y-4">
+                
+                <div id="result-box" class="hidden p-4 rounded-2xl text-center transition-all border">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Máy phân tích âm của bạn:</p>
+                    <p id="user-transcript" class="text-md font-bold mb-2 italic text-slate-700"></p>
+                    <div class="flex items-center justify-center gap-3">
+                        <div id="score-badge" class="text-4xl font-extrabold">0%</div>
+                        <div id="feedback-text" class="text-sm font-bold"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                    <button onclick="prevSentence()" class="p-3.5 rounded-2xl border border-[#FDE047] bg-white hover:bg-[#FEF9C3] transition active:scale-95 text-[#854d0e]">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <button id="record-btn" onclick="toggleListening()" class="flex-1 bg-[#FDE047] hover:bg-[#FACC15] active:scale-98 text-[#854d0e] font-bold py-4 px-6 rounded-2xl shadow-md shadow-[#FEF08A] flex items-center justify-center gap-3 transition-all border border-[#EAB308]">
+                        <i id="mic-icon" class="fa-solid fa-microphone text-lg"></i>
+                        <span id="btn-text">Bấm vào đây và đọc câu mẫu</span>
+                    </button>
+
+                    <button onclick="nextSentence()" class="p-3.5 rounded-2xl border border-[#FDE047] bg-white hover:bg-[#FEF9C3] transition active:scale-95 text-[#854d0e]">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-[#FEF08A] text-[#a1a1aa] text-center py-4 text-xs border-t border-[#FDE047] font-medium text-[#854d0e]/70">
+        <p>&copy; 2026 SunnySpeech AI. Giáo trình kết nối tri thức cuộc sống.</p>
+    </footer>
+
+    <script>
+        // Kho dữ liệu chuẩn hóa từ hình ảnh đề bài yêu cầu
+        const sentences = [
+            { 
+                part: "PART 1: WILL", 
+                text: "My mother is busy cooking dinner now. I will help her with the washing-up.", 
+                trans: "Mẹ tôi đang bận nấu bữa tối lúc này. Tôi sẽ giúp mẹ rửa chén bát.", 
+                keyword: "cooking-dinner" 
+            },
+            { 
+                part: "PART 1: WILL", 
+                text: "I will do the laundry and take out the rubbish tonight. I promise!", 
+                trans: "Tôi sẽ giặt quần áo và đổ rác tối nay. Tôi hứa đấy!", 
+                keyword: "doing-laundry" 
+            },
+            { 
+                part: "PART 2: BE GOING TO", 
+                text: "Tomorrow, my family is going to do the heavy lifting and clean the house together.", 
+                trans: "Ngày mai, gia đình tôi sẽ cùng nhau mang vác nặng và dọn dẹp nhà cửa.", 
+                keyword: "cleaning-house" 
+            },
+            { 
+                part: "PART 2: BE GOING TO", 
+                text: "We are going to visit our grandparents this weekend. We already bought the bus tickets.", 
+                trans: "Chúng tôi định đi thăm ông bà vào cuối tuần này. Chúng tôi đã mua vé xe buýt rồi.", 
+                keyword: "grandparents" 
+            },
+            { 
+                part: "PART 3: PASSIVE VOICE", 
+                text: "In my family, the household chores are equally divided among all members.", 
+                trans: "Trong gia đình tôi, công việc nhà được phân chia đều cho tất cả các thành viên.", 
+                keyword: "family-chores" 
+            },
+            { 
+                part: "PART 3: PASSIVE VOICE", 
+                text: "A lot of important life skills will be learned by children when they do housework.", 
+                trans: "Rất nhiều kỹ năng sống quan trọng sẽ được trẻ học hỏi khi chúng làm việc nhà.", 
+                keyword: "children-housework" 
+            }
+        ];
+
+        let currentIndex = 0;
+        let totalScore = 0;
+        let completedCount = 0;
+        let isListening = false;
+        let recognition;
+
+        // Cấu hình Bộ nhận âm giọng nói Google en-US
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US'; 
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isListening = true;
+                document.getElementById('mic-icon').className = "fa-solid fa-circle-notch animate-spin text-lg";
+                document.getElementById('btn-text').innerText = "Hệ thống đang nghe... Hãy nói!";
+                document.getElementById('record-btn').className = "flex-1 bg-rose-400 hover:bg-rose-500 text-white font-bold py-4 px-6 rounded-2xl shadow-md flex items-center justify-center gap-3 transition-all border border-rose-500";
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                document.getElementById('mic-icon').className = "fa-solid fa-microphone text-lg";
+                document.getElementById('btn-text').innerText = "Bấm vào đây và đọc câu mẫu";
+                document.getElementById('record-btn').className = "flex-1 bg-[#FDE047] hover:bg-[#FACC15] text-[#854d0e] font-bold py-4 px-6 rounded-2xl shadow-md flex items-center justify-center gap-3 transition-all border border-[#EAB308]";
+            };
+
+            recognition.onresult = (event) => {
+                const userText = event.results[0][0].transcript;
+                evaluatePronunciation(userText);
+            };
+        } else {
+            alert("Trình duyệt không hỗ trợ Nhận âm giọng nói. Xin hãy mở ứng dụng bằng Google Chrome.");
+        }
+
+        // Đọc mẫu chuẩn Mỹ (US Accent)
+        function speakTarget() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(sentences[currentIndex].text);
+                utterance.lang = 'en-US';
+                
+                const voices = window.speechSynthesis.getVoices();
+                const usVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google'));
+                if (usVoice) utterance.voice = usVoice;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function toggleListening() {
+            if (isListening) recognition.stop();
+            else recognition.start();
+        }
+
+        // Thuật toán so sánh chuỗi chấm điểm loại trừ ký tự đặc biệt
+        function calculateSimilarity(str1, str2) {
+            const clean = (s) => s.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").trim();
+            const s1 = clean(str1);
+            const s2 = clean(str2);
+            if (s1 === s2) return 100;
+
+            const w1 = s1.split(/\s+/);
+            const w2 = s2.split(/\s+/);
+            let match = 0;
+            w1.forEach(word => { if (w2.includes(word)) match++; });
+            return Math.round((match / Math.max(w1.length, w2.length)) * 100);
+        }
+
+        // Chấm điểm và phân cấp màu kết quả học tập
+        function evaluatePronunciation(userText) {
+            const targetText = sentences[currentIndex].text;
+            const score = calculateSimilarity(targetText, userText);
+
+            const resultBox = document.getElementById('result-box');
+            const userTranscript = document.getElementById('user-transcript');
+            const scoreBadge = document.getElementById('score-badge');
+            const feedbackText = document.getElementById('feedback-text');
+
+            resultBox.classList.remove('hidden');
+            userTranscript.innerText = `"${userText}"`;
+            scoreBadge.innerText = `${score}%`;
+
+            if (score >= 85) {
+                resultBox.className = "p-4 rounded-2xl text-center bg-emerald-50 border border-emerald-200 text-emerald-900";
+                scoreBadge.className = "text-4xl font-extrabold text-emerald-600";
+                feedbackText.innerText = "Tuyệt vời! Bạn phát âm cực tốt ngữ pháp này rồi.";
+            } else if (score >= 60) {
+                resultBox.className = "p-4 rounded-2xl text-center bg-amber-50 border border-amber-200 text-amber-900";
+                scoreBadge.className = "text-4xl font-extrabold text-amber-600";
+                feedbackText.innerText = "Khá tốt! Hãy nhấn âm và đọc mượt mà hơn nhé.";
+            } else {
+                resultBox.className = "p-4 rounded-2xl text-center bg-rose-50 border border-rose-200 text-rose-900";
+                scoreBadge.className = "text-4xl font-extrabold text-rose-600";
+                feedbackText.innerText = "Chưa chính xác. Bấm nút 'Nghe mẫu' để điều chỉnh lại.";
+            }
+
+            totalScore += score;
+            completedCount++;
+            document.getElementById('avg-score').innerText = Math.round(totalScore / completedCount);
+        }
+
+        // Chọn câu và cập nhật đồ họa Pastel linh hoạt
+        function selectSentence(index) {
+            currentIndex = index;
+            document.getElementById('result-box').classList.add('hidden');
+            
+            const current = sentences[currentIndex];
+            document.getElementById('target-sentence').innerText = current.text;
+            document.getElementById('translation').innerText = current.trans;
+            document.getElementById('part-badge').innerText = current.part;
+
+            // Xử lý nạp ảnh minh họa thông minh đồng bộ tông ấm và nhẹ nhàng từ Unsplash
+            const imgLoader = document.getElementById('img-loader');
+            const imgElement = document.getElementById('illustration-img');
+            
+            imgLoader.classList.remove('hidden');
+            imgElement.classList.add('blur-xs');
+
+            // Nạp từ khóa kèm Sig tránh lặp và lọc ảnh thiên hướng dịu ấm màu sắc
+            imgElement.src = `https://images.unsplash.com/featured/800x400?${current.keyword},pastel`;
+            
+            imgElement.onload = () => {
+                imgLoader.classList.add('hidden');
+                imgElement.classList.remove('blur-xs');
+            };
+
+            renderPlaylist();
+        }
+
+        // Khởi tạo Playlist menu bên trái
+        function renderPlaylist() {
+            const playlist = document.getElementById('playlist');
+            playlist.innerHTML = "";
+            
+            sentences.forEach((item, index) => {
+                const button = document.createElement('button');
+                let isSelected = index === currentIndex;
+                
+                button.className = `w-full text-left p-3.5 rounded-2xl text-sm font-medium transition-all flex flex-col gap-1.5 border text-left ${
+                    isSelected 
+                    ? 'bg-[#FEF08A] border-[#EAB308] text-[#854d0e] shadow-xs font-bold' 
+                    : 'bg-white border-slate-100 hover:bg-[#FEFCE8] text-slate-600'
+                }`;
+                
+                button.onclick = () => selectSentence(index);
+
+                button.innerHTML = `
+                    <div class="flex flex-col gap-1 w-full">
+                        <span class="text-[10px] tracking-wider uppercase opacity-70">${item.part}</span>
+                        <span class="truncate max-w-[220px] font-bold text-md">${item.text}</span>
+                    </div>
+                `;
+                playlist.appendChild(button);
+            });
+        }
+
+        function nextSentence() { if (currentIndex < sentences.length - 1) selectSentence(currentIndex + 1); }
+        function prevSentence() { if (currentIndex > 0) selectSentence(currentIndex - 1); }
+
+        window.onload = () => {
+            selectSentence(0);
+            if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = renderPlaylist;
+            }
+        };
+    </script>
+</body>
+</html>
